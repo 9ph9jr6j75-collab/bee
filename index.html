@@ -180,13 +180,33 @@ var rec = null, keepRec = false, finalT = "", liveT = "";
 function word(){ return S.deck[S.idx] || ""; }
 
 /* ===== VOZ (pronunciar) ===== */
-try { window.speechSynthesis && window.speechSynthesis.getVoices(); } catch(e){}
+var VOICES = [];
+function loadVoices(){ try { VOICES = window.speechSynthesis.getVoices() || []; } catch(e){ VOICES = []; } }
+loadVoices();
+try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch(e){}
+function pickVoice(){
+  if (!VOICES.length) loadVoices();
+  var us = [], en = [];
+  for (var i=0;i<VOICES.length;i++){
+    var lg = (VOICES[i].lang || "").replace("_","-").toLowerCase();
+    if (lg === "en-us") us.push(VOICES[i]);
+    else if (lg.indexOf("en") === 0) en.push(VOICES[i]);
+  }
+  var pref = ["samantha","ava","allison","nicky","joelle","zoe","evan","nathan","noelle","alex","google us english","aaron","fred"];
+  for (var p=0;p<pref.length;p++){
+    for (var j=0;j<us.length;j++){
+      if ((us[j].name || "").toLowerCase().indexOf(pref[p]) >= 0) return us[j];
+    }
+  }
+  if (us.length) return us[0];
+  return en.length ? en[0] : null;
+}
 function speak(text, rate){
   try {
     var u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US"; u.rate = rate || 0.8;
-    var vs = window.speechSynthesis.getVoices();
-    for (var i=0;i<vs.length;i++){ if (vs[i].lang && vs[i].lang.toLowerCase().indexOf("en")===0){ u.voice = vs[i]; break; } }
+    var v = pickVoice();
+    if (v) u.voice = v;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
   } catch(e){}
