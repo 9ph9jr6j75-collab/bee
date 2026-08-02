@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fdf7e7">
+<title>Spelling Bee de Taislyn 🐝</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Spelling Bee">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐝</text></svg>'>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@600;700;800;900&display=swap');
+:root{ --navy:#22304a; --ink:#1b2540; --honey:#f6b40e; --cream:#fdf7e7; }
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body{
+  margin:0; font-family:'Nunito',sans-serif; color:var(--ink);
+  background:var(--cream);
+  background-image:radial-gradient(#f0dfae 1.3px, transparent 1.3px);
+  background-size:24px 24px; min-height:100vh;
+}
+.fr{ font-family:'Fraunces',serif; }
+.wrap{ max-width:480px; margin:0 auto; padding:20px 16px 48px; }
+.hd{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.logo{ width:52px; height:52px; border-radius:18px; background:var(--honey); border:2px solid var(--navy);
+  box-shadow:3px 3px 0 var(--navy); display:flex; align-items:center; justify-content:center; font-size:26px; flex-shrink:0; }
+h1{ font-size:24px; font-weight:900; line-height:1.05; margin:0; }
+.sub{ font-size:12px; font-weight:800; opacity:.6; margin:2px 0 0; }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.chip{ padding:8px 14px; border-radius:999px; font-weight:800; font-size:13px; border:2px solid var(--navy);
+  cursor:pointer; background:#fff; color:var(--navy); font-family:inherit; }
+.chip.on{ background:var(--navy); color:#ffe9a8; box-shadow:3px 3px 0 var(--honey); }
+.chip.grow{ flex:1; text-align:center; }
+.card{ background:#fff; border:2px solid var(--navy); border-radius:24px; box-shadow:6px 6px 0 var(--honey);
+  padding:20px; margin-top:18px; }
+.row{ display:flex; gap:8px; }
+.btn{ padding:12px 16px; border-radius:16px; font-weight:900; font-size:15px; border:2px solid var(--navy);
+  cursor:pointer; box-shadow:3px 3px 0 var(--navy); font-family:inherit; }
+.btn.ghost{ background:#fff; color:var(--navy); }
+.btn.navy{ background:var(--navy); color:#ffe9a8; }
+.btn.honey{ background:var(--honey); color:var(--navy); }
+.btn.sm{ padding:10px 8px; font-size:13px; flex:1; }
+.btn.big{ width:100%; margin-top:16px; padding:16px; font-size:17px; border-radius:18px; }
+.tap:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 var(--navy) !important; }
+.meta{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.meta b{ font-size:11px; font-weight:900; letter-spacing:2px; opacity:.5; }
+.meta i{ font-size:12px; font-weight:900; font-style:normal; }
+.pill{ border:2px solid var(--navy); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:900; display:inline-block; }
+.pill.navy{ background:var(--navy); color:#ffe9a8; }
+.pill.honey{ background:var(--honey); color:var(--navy); }
+.dash{ border-top:2px dashed var(--honey); padding-top:14px; margin-top:16px; }
+.linkbtn{ display:block; text-decoration:none; margin-top:10px; padding:13px 14px; border-radius:14px;
+  border:2px solid var(--navy); background:#fff; color:var(--navy); font-weight:900; font-size:14px;
+  box-shadow:3px 3px 0 var(--navy); }
+.note{ font-size:11.5px; font-weight:700; opacity:.55; margin-top:10px; }
+#ans{ width:100%; border:2px solid var(--navy); border-radius:14px; padding:14px 16px; font-size:18px;
+  font-weight:800; background:#fff; color:var(--ink); font-family:inherit; }
+#ans:focus{ outline:none; border-color:var(--honey); box-shadow:0 0 0 4px rgba(246,180,14,.25); }
+.amber{ background:#fdf3d3; border:2px dashed var(--honey); border-radius:14px; padding:12px; margin-top:12px;
+  font-size:13px; font-weight:800; }
+.warn{ background:#fdf3d3; border:2px solid var(--honey); border-radius:14px; padding:12px; margin-top:12px;
+  font-size:13px; font-weight:800; }
+.res{ margin-top:14px; border-radius:16px; padding:14px; }
+.res.g{ background:#e5f6ea; border:2px solid #2e8b57; }
+.res.r{ background:#fdeaea; border:2px solid #c0504d; }
+.res .h{ font-weight:900; font-size:15px; margin:0; }
+.res.g .h{ color:#1e6b41; font-size:16px; }
+.res.r .h{ color:#9c3330; }
+.res .w{ font-size:26px; font-weight:900; margin:4px 0 0; overflow-wrap:anywhere; }
+.res .bad{ font-size:13px; margin:4px 0 0; text-decoration:line-through; opacity:.55; font-weight:700; overflow-wrap:anywhere; }
+.res .fb{ font-size:13px; font-weight:700; margin:6px 0 0; }
+.hintlink{ background:none; border:none; color:#8a6d00; font-weight:800; font-size:13px; cursor:pointer;
+  padding:0; margin:0 0 10px; text-decoration:underline; font-family:inherit; }
+.mic{ width:92px; height:92px; border-radius:50%; border:2px solid var(--navy); font-size:38px; cursor:pointer;
+  color:#fff; background:var(--navy); box-shadow:4px 4px 0 var(--honey); font-family:inherit; }
+.mic.rec{ background:#c0504d; animation:beepulse 1.1s infinite; }
+@keyframes beepulse{ 0%{box-shadow:0 0 0 0 rgba(192,80,77,.5)} 100%{box-shadow:0 0 0 24px rgba(192,80,77,0)} }
+@keyframes shimK{ 0%{background-position:-300px 0} 100%{background-position:300px 0} }
+.shim{ background:linear-gradient(90deg,#efe6cf 25%,#faf3df 50%,#efe6cf 75%); background-size:600px 100%;
+  animation:shimK 1.3s infinite; border-radius:8px; height:14px; }
+.vwrap{ text-align:center; padding:8px 0 2px; }
+.vcap{ font-size:13px; font-weight:800; margin-top:10px; opacity:.75; }
+.vtr{ font-size:13px; font-style:italic; font-weight:700; opacity:.65; margin-top:6px; overflow-wrap:anywhere; }
+.foot{ text-align:center; font-size:11px; opacity:.5; margin-top:14px; font-weight:800; }
+.bigword{ font-weight:900; line-height:1.05; overflow-wrap:anywhere; }
+.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}.mt14{margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="logo">🐝</div>
+    <div>
+      <h1 class="fr">Spelling Bee de Taislyn</h1>
+      <p class="sub">Words of the Champions · <span id="count"></span> palabras</p>
+    </div>
+  </div>
+  <div id="levels" class="chips"></div>
+  <div id="modes" class="chips" style="margin-top:10px"></div>
+  <div class="card" id="card"></div>
+  <button id="nextbtn" class="btn honey big tap"></button>
+  <p class="foot">Lista oficial Scripps National Spelling Bee 🏆 Racha máxima: <span id="best">0</span></p>
+</div>
+<script>
+/* ===== LISTAS DE PALABRAS (folleto oficial 2020) ===== */
+var ONE_SCHOOL = "punting|crowd|secret|fumble|pond|health|pardon|shake|kiddo|proof|gorp|town|bingo|clever|inside|reply|frozen|special|film|results|soda|seal|twirled|admit|grown-ups|pieces|brass|onshore|stunts|deny|jolly|powder|walnut|sawdust|flustered|barber|chimes|cabin|faint|manger|peppermint|broth|ash|flame|grits|cliff|hem|candles|brim|plot|desk|bobcat|polo|roller|stark|drum|snarl|argue|loppers|petal|giant|sniffle|mouth|filters|cone|never|silly|Monday|grub|hook|number|cooking|amazed|collect|local|proper|basement|ripple|feats|plumbing|stubborn|adrift|sweeten|neon|beeswax|social|behold|mix|drool|understand|sound|benches|shrugged|still|pranks|smiled|peach|pie|size|hall|jangled|chain|workhorse|antennas|honest|holler|billboard|chicken|puppets|waited|finish|cheer|twisty|chips|scoop|rover|forgive|ribbon|shoo|greedy|beam|crew|crate|hotel|stray";
+var ONE_CHAMPS = "gradual|ferocious|frequently|permission|towel|sundae|ornament|rooster|scold|organza|fragile|galaxy|complaint|curries|tennis|grumbling|garlic|hula|reactionary|muscular|drizzle|accurate|studio|illusionist|genetic|levity|moisture|toughness|tasteless|astute|turtle|Pinkerton|fortune|sluggard|bedlam|shortfall|cowlick|opinionated|slogan|triumphant|parenthetic|listener|guardian|dwindled|fraught|sturdy|treadmill|originate|forfend|eavesdrop|January|scruple|moxie|winnow|incentive|admirer|emotional|chia|raspberry|bogus|recoup|bookworm|veteran|erase|handcuffs|spinal|demolition|gargantuan|salsa|chaotic|shrimp|mandate|turret|pigeon|satellite|parasite|favorite|cascade|dandelion|famous|pristine|golden|modesty|amphibian|jealousy|remedial|vouch|trivia|shoulder|zebra|butterscotch|apron|beagle|kidney|wistful|raven|fructose|Amazon|companion|panorama|gimmick|flannel|cucumber|McMansion|janitor|lionize|headdress|fragrance|pear|system|pedigree|empty|amulet|guess|magician|carrot|meteor|distraught|freight|honeybee|blemish|crumpet|blizzard|squirm|harmonious|lawyer|valiant|purse|raisin|trumpet|bias|lettuce|shamrock|Americana|monopolize|water|marathon|omission|newbie|spreadsheet|badger|fortification|hydra|grouse|manta|astonish|fashionista|stubble|genius|nuance|stencil|penguin|freckle|blooper|misconception|lambkin|chowder|sunflower|lambasted|volumetric|flattery|simmer|whisk|bathtub|fantastically|failure|tolerable|mosquito|target|angora|snippet|ascribe|hodgepodge|verbiage|nephew|imbibe|savvy|reckon|boorish|tarmac|iteration|nurture|volcano|forensics|miraculous|trendy|permafrost|iceberg|cactus|nationalism|leeway|pilferer|rollicking|quart|lactose|domineering|onion|abandon|jamboree|junior|hamlet|jubilant|thawed|uncle|dawdle|mogul|troll|kindred|tantrum|science|cement|venomous|plaintiff|mayhem|thicket|gymnastics|island|peacenik|ounce|memorandum|bother|missile|munchkin|banana|furnace|foothills|tongue|caterpillar|wasp|kudos|alpha|shebang|tibia|hazelnut|votive|lantern|mince|bubbly|graham|headlong|timber|medallion|maximum|clover|casino|distinctive|mister|warning|useful|difficult|mischief|talent|kiwi|publish|mutter|sedentary|divine|lexicon|bristle|daresay|owlishly|criminal|recipient|strong|canteen|aviation|lucky|rocket|reflect|scent|puzzles|scumble|extinct|jersey|trapezoid|dillydally|haggle|sword|mastiff|cooperate|merchandise|gauntlet|apology|carnival|buffoonery|intellectual|tickled|domino|ignite|legacy|splurge|neigh|cabbage|erode|formalize|anyway|isolation|measly|apprehensive|zither|whiff|organic|mugwump|dollars|hospitality|necklace|explanation|thimblerig|landmark|peerless|flute|skateboard|manifesto|imitative|famished|ecotourism|cancel|flooey|ginger|lifetime|integrity|arcade|manufacture|bellyache|keyhole|seldom|impostor|glimpse|magnate|hangnail|novelist|sourly|serpentine|taco|melodramatic|sirloin|deodorant|dojo|conductor|garment|ladybug|bebop|nuisance|saga|lookout|blouse|relish|propaganda|foxes|ragamuffin|ingredient|generosity|religious|timidly|bargain|around|wan|faculty|spelunker|major|methodology|weevil|innermost|aromatherapy|peekaboo|beckon|rhinestone|mundane|magnificent|flexible|skeleton|weakness|priority|third|ovation|sonar|beverage|stench|yarn|hubbub|premium|sinus|trait|swallow|recyclable|turnip|tirade|materialize|winsome|trencher|compilation|dandruff|widget|goblet|gander|slipshod|pencil|granola|monarch|jargon|incendiary|velcro|award|parsley|rascal|ravine|perplex|qualitative|sticky|hamstring|vacuum|reliable|snore|ladle|surefire|enchantment|apple|mellow|nacho|problem|acorn|cutlery|ambitious|monumental|basilisk|lamentable|brilliant|competitive|lounge|supper|explosive|cajole|bauble|happenstance|tussle|inched|dimension|ugliness|quack|spider|weather|twinge|poncho|hooligan|decade|forbidden|jumbo|mortal|bugaboo|standard|yearn|primatologist|voluntary|furious|wombat|marginalize|swipe|eternity|imagery|pastel|twice|megahertz|gnash|knuckle|bribery|glucose|mower|campus|infant|thunderbolt|despicable|elderly|amigo|bestow|gung ho|umbrella|synthetic|cloying|olive|truth|balderdash|infringe|interloper|routine|privacy|decision|farfetched|linen|piratical|pigsty|misery|months|guffaw|caravan|culinary|boycott|calzone|bawl|circle|respect|introverted|fuddy-duddy|pulley|Kodiak|misinterpret|twee|holiday|indigo|forage|tooth|dauntlessly|faucet|scheme|cough|straw|hooves|shadow|meekness|squall|omen|militant|civics|locker|jabberwocky|detention|sparkle|calico|theme|literacy|loathe|axle|glimmer|vacation|napkin|overrun|yellowfin|clodhopper|crayon|bakery|porridge|eyelet|yeti|groove|estimate|cattail|paraphrase|heartthrob|cheek|daughter|laser|invoke|upshot|climate|yankee|dim sum|moose|cuckoo|dilemma|outrageous|silver|fedora|wildcat|monstrosity|sofa|eggplant|kosher|minority|default|heroic|bombard|furtive|journal|tulip|myself|marine|cloudy|cricket|motto|torch|pamper|pleasant|robin|historical|rules|geometric|villa|midriff|teaspoon|worrywart|developer|shopaholic|magma|briefcase|deputy|mangrove|enfranchise|kiln|webisode|kangaroo|Romeo|emerge|twitchy|arrogant|normative|homework|mildew|pattern|coffee|botch|receptacle|bagpipe|bonfire|abruptly|bushel|skedaddle|toddler|everglades|pellet|klutz|envoy|postpone|wafer|software|factoid|marvelous|evince|season|horizon|arborio|cartoon|dough|emperor|utterable|leniency|frivolous|potato|wholehearted|metadata|farewell|hypnotic|jewel|tangible|nourish|vulpine|aloha|entrance|kindergarten|restaurant|functionary|dodge|iota|gelato|hankering|esteem|knack|satisfactory|barefoot|trope|knock|whittle|joyful|genuine|recluse|shield|tiger|romaine|migraine|oasis|navigator|humane|polenta|delicacy|noggin|background|thistle";
+var TWO_SCHOOL = "gallop|dinosaur|brought|ancient|earthquake|tapestry|delivery|attagirl|salamanders|disembark|usual|challenge|cahoots|oozing|Mars|pelican|drastic|yoga|burlap|blazer|trombone|trembling|calmed|police|certain|barograph|charred|Pakistan|pressure|surmised|teak|transit|cannonade|appetite|luggage|ramparts|vinyl|anemometers|dainty|buckle|vividly|briny|pavement|garnet|furrow|sprawl|museum|wren|legend|transistor|amplify|security|refrain|tactics|shepherd|Angus|mulish|rivalry|siblings|chestnut|minivan|plaid|tissue|scoundrel|amino|menthol|Tabasco|obvious|pulse|cottage|garland|gnaw|comfort|caroling|foolishness|constellation|sundering|juncture|exploits|rabble-rouser|profound|wreath|profile|untoward|memorial|industrial|barrier|gratingly|brayed|Harlem|messenger|beacons|generation|coverage|deters|Nepal|disinfectant|campaign|starvation|gamma|spleen|utensils|depot|incident|brambles|trifecta|shingle|mason|avoid|static|samples|modern|chalk|concentrate|proud|expiration|batteries|centuries|differed|fearsome|fiercest|residence|abated|scattering|toppled|vane|vortices|turbulent|obstacles|continental|deportment|exhibits|agricultural|momentous|disturbance|wily|rookie|transparencies|hazmat|Antarctic|perfume|plaiting|writers|series|audience|insubstantial|staggered|assistance|sanitized|diminished|organist|operator|Louisiana|perpetual|blustery|molars|arrange|dissolved|extremely|plastic|multiplication|middle|reasonable|closet|investigation|accident|discussion|confused|microwave|gabled|settle|somber|tampered|loyal|remarkable|joists|scrambling|inspector|distressed|smudge|throttle|perfection|capable|gadgets|channel|chisel|chimney|minnow|domain|shuffle|carpenter|pruners|parcel|squawk|Sheetrock|trowel|nervous|spirit|equator|evidence|solar|explore|distance|fault|colonists|prudence|assembly|sheriff|tarry|entity|archives|commotion|vacancy|beatboxing|mutate|commonplace|gingerbread|hunky-dory|dispute|episode|confection|autographs|withers|petite|station";
+var TWO_CHAMPS = "hexagonal|litmus|seethe|antiquarian|phalanges|bachelorette|frontier|unctuous|fluoride|moorage|Minotaur|intermezzo|edification|vacuousness|epilepsy|importunate|recuperation|citronella|palliative|abhorrence|personnel|vexatious|faux|sophisticated|nebulous|genus|legionnaire|sternutation|subcutaneous|alacrity|choreographer|leguminous|ceramics|mimetic|unabated|petrifying|specimen|interlocutor|machete|dulcet|salubrious|rotisserie|paneer|omnibus|biscotti|calibrate|appellation|duodenum|valorous|isotopic|carpal|quizzical|heliotrope|squander|prenuptial|succulent|bedraggled|rectitude|uranium|inundate|wunderkind|filial|wearisome|visage|fascinator|testimony|beaucoup|banal|seismologist|spectacles|innovator|bursary|hallowed|apogee|hiatus|freesia|exoneration|duvet|turpitude|platitude|nobiliary|commerce|keratitis|honorific|kookaburra|napoleon|superlative|oxygenate|annihilate|sarcophagus|surrogate|terabyte|uncouth|onerous|macrocosm|bulbous|umpirage|heredity|philharmonic|endorphin|pharmacy|fondant|cupola|herbaceous|tentativeness|pachinko|decrepitude|redux|dramaturgy|murmuration|Clydesdale|phonics|calisthenics|obediential|odiferous|combination|torrent|arsenic|invertebrate|bandanna|manipulable|axiomatic|indefatigable|ulterior|oligarchy|pianola|dignify|allegiance|basaltic|scorpion|planetarium|ecstatic|cinnamon|pharaoh|opponency|referendum|quaver|rabbinic|lapel|mackerel|callow|biscuit|flourish|beatific|repository|dissipate|accomplice|kerchief|whimsical|stamina|criteria|reprieve|consequent|contusion|mulligan|sabermetrics|elocution|dowager|comparison|diaphanous|agoraphobia|buffet|tortoise|surmountable|endure|bonobo|abrogate|effusive|primitive|fabulist|comportment|taciturn|sophomoric|laureate|Goliath|splenetic|legato|slovenly|aerobics|paisley|contrariwise|petroleum|regalia|incinerate|flagon|incoherent|tercentenary|vituperative|churlish|riviera|laconic|excision|emblazoned|bric-a-brac|longitude|maverick|retrograde|partridge|insignia|binomial|luminance|adjective|elucidate|spatula|triglycerides|stalwart|bumptious|farcical|ghastly|parkour|fealty|perilous|steroid|gullibility|tarantula|cantankerous|vitriolic|crinoline|debris|armaments|versatile|subtlety|hangar|verbena|zirconium|ventriloquy|circumflex|calligram|eczema|theomachy|fibula|aberration|necrotic|eminent|demographics|Jurassic|myoglobin|frugal|achromatic|miscible|soprano|cutis|hyrax|truncheon|educand|Realtor|billabong|bariatrics|throughout|propulsion|assailant|charioteer|solicit|melismatic|spurious|tempeh|statistician|ibuprofen|injurious|anglophile|defiant|substitute|quiddity|karst|Brigadoon|vestibule|ballyhooed|arpeggio|lupine|resuscitate|approbatory|catalepsy|labyrinthine|notoriety|subterranean|aubergine|jalapeño|attributive|plutonomy|lobotomy|assumption|entrepreneur|besieged|placoderm|hermitage|permutation|conference|woebegone|resplendence|aphasia|environs|celebratory|cornucopia|prominent|archetype|travails|antipathy|leviathan|alpaca|duress|eucalyptus|rambunctious|ingenuous|phonetician|macular|simpatico|adhesion|rennet|pinnacle|avalanche|cadge|exodus|philosophize|Requiem|glitterati|transference|uveal|candelabrum|vacillate|phenotype|transposable|thrasonical|trepanation|Holstein|quadrillion|tardigrade|varsity|scholarship|filbert|Galahad|jadeite|peripheral|elevator|chaperonage|frittata|vandalize|chancellor|pauper|epoch|dumbwaiter|allergenic|vocabulary|vassal|panary|tangerine|pervasive|haphazard|legislature|shenanigans|inclusion|physicists|tempura|reggae|futility|untenable|feudalism|malevolent|posada|acquiesce|apothecary|summary|brogue|suet|koto|jingoism|satchel|evanescent|diverge|exemplar|marsupial|trefoil|designer|leisure|vague|wharf|altercation|fratority|cataclysmic|metatarsal|bereavement|carbohydrates|sesame|palatable|gratis|nonvolatile|juvenilia|fomentation|reprisal|astrobleme|sabotage|absolution|rutabaga|espousal|virulence|allocable|effraction|limousine|drupiferous|organelle|osprey|elusive|disproportionate|cayenne|tabernacle|phosphorescent|anxiety|conch|singultus|impromptu|oracle|condemn|scenographer|neuroticism|cannoli|platoon|solstice|swannery|probative|oblique|buoyancy|situation|lumbar|topiary|reverberant|yeanling|homicide|graphologist|principality|Nostradamus|taxonomic|beret|talisman|impecunious|reciprocity|molecule|millennial|ineffable|abnegation|beguile|centenary|matrimony|errata|stipulate|naïveté|cadence|fido|vehicular|sabbatical|ermine|pugilist|tapioca|festooned|tectonic|wizened|tomfoolery|harrumph|embezzlement|fallacy|asylum|remuneration|expostulate|integument|Hebrides|macaw|perspicacious|reimbursable|jambalaya|geriatric|striation|Appaloosa|ramifications|temerity|egress|geocaching|instigate|obscure|transcription|muchacha|steppe|palpitant|nonchalance|realm|estuary|technician|dietetic|homage|cumulus|essential|seraphic|cameist|scrumptiously|toploftical|noctambulist|visibility|ligament|plenitude|illustrious|symmetrical|pendulous|analepsis|mitigative|pyrite|sacrifice|consternation|escalator|impasto|antagonistic|affront|element|desolate|truncate|pedicure|caftan|ingratiate|sousaphone|amalgam|carnage|turmeric|zoolatry|ricochet|hackneyed|vespertine|brusque|erstwhile|lolled|osteopath|kaiser|imperious|Egyptian|foible|lousicide|ewer|curfew|schism|dilapidated|peony|urgency|bifurcate|drivel|jettison|Promethean|embassy|contemptuous|okapi|welterweight|scrooge|morose|osmosis|flimflammer|astringent|mademoiselle|nouveau|heterochromia|consul|hermetically|excursion|dreadlocks|theriatrics|cumbersome|affluent|chastise|colic|atomic|fêng shui|acuity|subliminal|charismatic|phoenix|bastion|edamame|porcelain|deglaciation|recruit|tableau|sheldrake|suitable|cenotaph|Plumeria|perpetrator|cinematic|wallaby|contrivance|suffrage|thyme|phlebotomy|anemic|depravity|effervescent|soirée|churros|diadem|larceny|acetaminophen|parochial|earnestly|gaffe|ostensibly|gesticulate|gingivitis|patience|quittance|tenement|soothsayer|varicose|adage|cicada|mauve|emeritus|suture|obfuscate|casualty|perseverance|apparatus|myopic|ebullience|clairvoyance|impetus|affianced|archaism|commodious|austere|severance|financier|wildebeest|asado|limpa|adolescence|menagerie|hallucinate|opprobrious|nocturnal|redolent|vendage|entente|boomslang|circuitous|veracity|marionette|Neapolitan|chintzy|genteel|requisition|stimuli|schooner|declamatory|embryo|languorous|stevia|phycology|malaise|staid|acerbity|inimical|kaleidoscope|gluttonous|gypsum|polypeptide|wushu|contradictory|penitentiary|umbrage|crustaceans|bubonic|sartorial|escarpment|Celsius|dialysis|humidistat|sardonic|braille|vignette|adjudicate|caricature|emerald|liege|wilco|germane|bacteriolytic|rhododendron|ineptitude|academese|registrar|alma mater|comedienne|cutaneous|gnarled|hydroponic|combustible|factorial|dolma|sapphire|prevenient|Edenic|tributary|laudatory|jitney|wattage|papillon|vertigo|accumulate|deltoidal|opulent|paramecium|monochrome|facade|evaporation|bittern|flotsam|discombobulate|scrutiny|concatenate|impeachable|residue|halibut|spectrometer|circadian|servitude|traverse|tungsten|vineyard|interrogative|scullery|tiramisu|exaggerate|enoki|profundity|mantra|escarole|nanotechnology|bureau|burglarious|cryptozoa|preponderance|bruxism|psychoanalysis|calendar|reiterate|remorseful|cybernetics|garniture|twilight|proletarian|vantage|discountenance|stupefy|irrevocable|trellis|juxtapose|hydrangea|slalom|corollary|étude|cranium|equivalent|portentous|nepotism|truffle|varicella|tonsillitis|thoracic|proviso|netiquette|paucity|doldrums|slumgullion|valedictorian|auspices|elaborative|proprietary|nascent|adieu|tenaciously|indemnity|cyanosis|regurgitate|stegosaur|statuesque|nectarine|galvanize|agonistic|rosin|burial|bulwark|iridescent|quince|cyclone|usurper|phraseology|caramel|pecuniary|cornea|resilience|apiary|ronin|tropical|pontiff|omniscient|capacity|sewage|epoxy|discreetly|sieve|trounce|hydrophobia|ingot|nubuck|jocularity|unfurl|calculator|corduroy|encore|hollyhock|qualms|mosaic|centipede|attendee|nomenclature|botany|Holocaust|augment|acoustic|eruption|auburn|virtually|glissando|stomach|demonstrative|megalomaniac|posse|declension|berserk|cathedral|deciduous|baleen|Einstein|municipal|adversaria|turbinado|brethren|tympanum|fisticuffs|propinquity|epidermis|carriage|abstemious|echinoderm|optimum|pathogen|acrostic|anthropology|cruciferous|macchiato|ancillary|toile|plaudits|serenade|heptad|engineer|pilcrow|porosity|tandoori|succumb|fervently|divestiture|roseola|installation|harbinger|raptatorial|sobriety|manumit|dentifrice|collegiality|inclement|celery|idiosyncratic|burgoo|occupancy|coriander|amnesty|condensation|aqueduct|ferret|widdershins|hostile|subsequent|whet|blatant|pyramid|terminus|agitation|tremulous|scythe|duplicitous|protectorate|placards|corral|credulity|dissonance|shoji|auditorium|reconcilable|evaluate|mastodon|denticulate|supplicate|torsion|justiciable|vernal|aardvark|census|stagflation|brontophobia|macrobiotics|glareous|rejuvenate|tubular|dodecahedron|rictus|vengeance|modular|kleptocrat|neuropathy|surrealist|secession|digression|intricate|annotate|vehemence|fervorous|septennial|hypotenuse|emancipatory|supine|fracas|disrepair|photogenic|rehearsal|irritability|vainglorious|ataxia|pageantry|vinegar|fiduciary|emulsify|lorikeet|malfeasance|sequential|intersperse|numerology|Paleozoic|funnel|syndicate|chrysalis|bethesda|cartilage|coeval|curio|ombudsman|hydrant|zeppelin|superficiality|marooned|volary|follicle|brochure|grotesqueness|privatim|eradicate|krypton|ethanol|quadriceps|tachycardia|triceratops|sandal|pashmina|utilitarian|millivolt|herringbone|orchestra|phlox|tractability|montage|compendium|unmoored|yardang|fluctuation|flabbergast|accolade|connivery|impresario|bruschetta|dictum|premonition|stereotypical|bergamot|telepathic|banquet|upbraid|pancreas|expunge|maize|metastasize|quintessential|pollutant|brouhaha|pedantry|performance|equivocate|fission|boondoggle|phylum|hypochondria|obstetrician|replete|raucous|Brandywine|surreptitious|surplus|impediment|revenant|topgallant|clandestine|genealogical|pomposity|neonatology|pituitary|fleetness|anonymity|carcinogenic|detritus|anorak|enviable|extrapolate|extinguish|pilaster|perceptible|dystopia|muesli|crux|wordmonger|wobbulator|mahogany|moribund|recriminatory|subaqueous|recusancy|retrocedence|cauterize|immolate|résumé|extensive|transcend|freneticism|merino|pestilence|mordant|posthumous|QWERTY|foosball|accentuate|ascension|venue|microfiche|quadrilateral|turpentine|cellophane|indulgent|occipital|predicament|provincial|antithesis|gouge|salivate|laity|indolent|documentary|bromide|algae|reminiscent|menial|Moroccan|clearance|assure|compatriots|liaise|quotidian|matriculation|revulsive|gaucho|capsule|tragedian|fajitas|felonious|palatial|Mecca|albeit|vermicide|echelon|supremacy|clowder|occultation|Chihuahua|promontory|shar-pei|narcoleptic|efface|sycophant|bellwether|clarinet|capillary|disposition|remonstrance|smithereens|curator|judicious|vice versa|exercise|civet|pancetta|waiver|decennial|dynamite|Gemini|retinol|corpulent|potpourri|pallor|Yorkshire|Belgravia|casserole|semester|sacrament|terra-cotta|moratorium|cognizant|languish|protuberant|chortle|unscathed|raclette|superstitious|mawkish|flambé|patronymic|odometer|uvula|enumerated|desertification|quirky|arraign|elegant|minacious|vindictive|implacable|logarithmic|regicide|hubris|hibernaculum|bandicoot|malinger|parliamentary|rebarbative|olympiad|crocodile|venerable|chemise|campanology|persuasible|desultorily|papyrus|El Niño|anchorage|conundrum|debilitate|mittimus|mellifluous|clemency|backgammon|intuitable|divvy|fatuously|fraudulent|necessity|piety|veritable|sashay|sciatica|discomfiture|emphysema|stridency|acetone|cerebellum|pantomime|prima donna|praxis|Tinseltown|sorrel|McCoy|histrionics|cashier|polysemy|stampede|forfeit|armadillo|overweening|sacrosanct|syringe|eclipse|espadrille|corgi|caffeine|panacea|cabaret|froufrou|eschew|ventricle|inducement|vanguard|portrait|tepidity|meridian|spontaneity|platinum|nonnegotiable|disparate|artifice|cymbals|nucleated|exorbitant|reparations|constabulary|speculate|stratosphere|noxious|arbitrary|quasar|Podunk|seize|pathos|equinox|prosperous|sclerosis|ablaut|anabolic|jimberjawed|toilsome|tempestuous|univocal|avarice|bouclé|thoroughbred|potassium|peculate|treatise|undergird|oompah|adulation|minutia|anticipatory|chinook|indigent|merganser|sternum|par excellence|thwartwise|tae kwon do|fenestrated|lugubrious|isosceles|hoity-toity|Mesopotamian|Muzak|vicinity|merely|abominable|procedure|limpid|syllabus|animus|trillium|Dalmatian|ufology|cholera|minuscule|jeepney|volucrine|populace|vetiver|parameters|inflammable|pyrotechnics|mollify|cohesive|stigmata|prolix|mitochondria|onomatopoeia|lavender|tensile|gaudery|luxuriate|cavalcade|gladiatorial|machination|pugnacious|peruse|alluvial|epicurean|derelict|revelation|arithmetic|depredation|ignominious|auction|assiduous|diligence|bodega|bona fide|gustatory|obliterate|legalese|rudiments|monitory|equilibrium|roustabout|trifle|ambrosial|simultaneity|gastronome|epithet|encroach|acacia|tetanus|scarlatina|ciao|genome|inviolable|contrite|patrician|enervate|turophile|Patagonia|vanquish|ectoplasm|olfactory|en masse|stroganoff|procrastinate|purification|plantain|aperture|rhythmically|dovecote|bountiful|pantheon|marimba|conduit|bravado|beneficent|indict|epitome|annulment|vegetarian|surimi|besmirch|trespass|commandeer|bonsai|university|celestial|preposterous|extant|cogently|auricular|settee|legitimately|inoculate|heleoplankton|pliant|billiards|obstreperous|frabjous|spiracle|Formica|Mylar|rustication|globular|stellular|akimbo|derisive|ineluctable|eerily|funambulist|apotheosis|entrée|homeostasis|calamari|prehensile|somatotype|bizarro|dissemble|gallant|intensify|hurriedly|corrosive|afghan|odontiasis|stratification|tomahawk|artesian|mendacious|gubernatorial|pungent|mandrill|gibbous|extracurricular|punctuation|nautilus|thievery|dragoon|yuzu|ritziness|gazette|continuum|pachyderm|symposium|floribunda|salience|molasses|classical|fungible|Gothamite|affable|dopamine|pitiful|ammunition|pariah|prodigious|denominator|prorogue|fecund|laceration|nexus|decor|duchy|pagoda|establishment|ruminate|sympathy|puniness|lingua franca|triforium|déjà vu|calabash|chute|impermeable|trepidation|collision|scarab|veganism|humerus|vagabonds|variegated|volition|gossamer|vincible|factitious|sculpture|annuity|quid pro quo|curmudgeon|cushion|tutelage|domiciled|theorem|accrual|grandeur|ottoman|logographic|armistice|cryogenic|catalyst|thespian|submersible|extemporaneous|ungetatable|unilaterally|ordinance|ursine|arduous|carnitas|bulgogi|fibromyalgia|terrier|captivated|onus|precursor|mochi|feign|dementia|voilà|habanero|Francophone|convivium|atrium|italicization|preliminary|echoed|reticulated|authenticate|fiscal|oblige|viscount|plague|preferential|bazooka|complacency|kraken|stanzaic|putrescent|nostalgia|dechlorinate|unconscionable|Pembroke|liquefaction|palazzo|miasma|concoct|modicum|javelin|spoonerism|complicit|gyrocopter|medieval|licensure|Herculean|pilgrimages|oriel|preeminent|alfresco|loquacious|prosthetic|latency|epitaphs|solitaire|dishevel|Limburger|tuffet|epact|abstruse|nephrolith|adipose|quorum|pharynx|epistolary|pursuit|esoteric|grapheme|trigonometry|alloy|Belgium|audacious|exasperate|Mandarin|Kelvin|vellum|enunciate|tarsier|autodidact|parable|rowan|tripartite|Bohemian|succinct|inquietude|compunction|decumbiture|multivalent|artillery|quotient|ricotta|guttural|atrocious|vivacious|xenoglossy|smorgasbord|electrode|sporadically|sudation|cytoplasm|affectionately|Pulitzer|vitreous|wraith|insulin|phlegmatic|spasmodic|bouquet|denizen|duopoly|alpinist|abracadabra|plethora|rappelled|conceit|tapas|sediment|emulate|caveat|doubloons|oscillation|enzyme|dinero|comestibles|stenographer|mezzanine|lozenge|tedious|resonate|suspicion|repudiate|emporium|Victorian|forestallment|Iberian|fluency|invective|occur|claustrophobia|idyllic|coralline|abhenry|chromosome|braggart|relentlessly|opalescence|polyglot|velociraptor|puree|manticore|chronometer|cherubic|wherewithal|inquisitor|chemistry|quandary|equanimity|thermos|acrylics|imminent|hieroglyphics|oculus|dubiously|mariposa|teleology|bowyer|infatuation|abysmal|chambray|rhombus|revendicate|jonquil|pensive|quarantine|schnitzel|rialto|delphinium|obelisk|diurnal|prejudice|bombastic|cistern|exquisite|epsilon|petroglyphs|specious|pumice|zodiac|artery|ornithology|apropos|pessimum|amateurish|intransigent|tyrannical|pearlescent|tautology|misconstrue|sagacious|mammalian|tranquil|behemoth|equestrian|nominal|draconian|trebuchet|ransom|iambic|monocle|apocalypse|cemetery|anticoagulant|euro|Gouda|endocrine|presumptuous|doubt|unkempt|cursive|binoculars|apportion|gurney|sanctimonious|peremptory|infarction|cedar|udon|gourd|verbatim|joule|niacin|courage|arabesque|cylindrical|tephra|lackadaisical|silhouette|dismal|consortium|tuition|multifarious|unanimous|soporific|tupelo|cadaverous|prowess|dromedary|squalid|tracheotomy|firmament|paramountcy|sultana|agrarian|collapsar|exhibition|ministrations|racketeer|solder|interim|definiendum|rhubarb|neutron|epigram|marmoset|panache|lucrative|bardolatry|scrimshaw|pterodactyl|inculcate|nimbostratus|vertebral|racial|acrimony|certitude|mimeograph|territory|ultimatum|ambidexterity|mortgage|exhaust|baroque|gonzo|strengthen|ostracism|hasten|bossa nova|rationale|betrothal|laminate|laborious|sententious|cardiopathy|vanity|nymphal|grammarian|empirical|havoc|figurative|malacology|saskatoon|enmity|undulating|circumscribe|ensemble|bassoon|preamble|feasibility|jurisdiction|mycology|antelope|mansard|Stilton|barracks|rendition|calories|sortition|ballistic|nattily|tincture|gosling|optometry|niche|paragon|foliage|tribunal|apostate|plundered|multitude|enthalpy|truculence|quagmire|masseuse|Hippocratic|warrior|brachiopods|macaroon|brazenness|beautician|covetous|flippancy|sequester|sufficiency|wayward|yeoman|Websterian|grievance|solemn|zealous|portcullis|urbanely|lanai|hyacinth|segmentate|convalesce|vagary|devoid|promulgate|salinity|analogize|guineas|conglomerate|baklava|ipso facto|coupon|signatory|aspirate|senator|angular|concomitant|sundry|salutary|indubitable|obituary|obsidian|bidialectal|officiant|annexation|animalier|endogenous|Beefalo|pavlova|malleable|idiolect|irascible";
+var THREE_SCHOOL = "lacrosse|McIntosh|ignoble|diaphoresis|kurta|Hyperion|Geiger|thermohaline|gannet|palladium|brevet|pamphlet|palindrome|visite|satsuma|stirrups|Connemara|abundance|calamitous|dropsonde|proclamation|hokum|colossal|coltan|squadron|marinate|anagrams|verandas|Himalayan|aspersions|culminate|helium|steeplechasing|Teflon|bantam|apprentice|reluctant|heritage|sojourner|derogatory|palsy|Lascaux|synesthesia|nefarious|halogens|gallium|smelters|hymnal|tartaric|bindi|Haitian|divan|badminton|bayonet|currycomb|haughty|hesitate|opportunity|Apollo|accordance|atmospheric|levees|precariously|proportionate|suffused|accelerates|coincidence|prestigious|emphatic|contaminated|Madagascar|exposure|parachuted|periodically|intriguing|absorptive|incomprehensible|Merrimack|Sinai|asparagus|solace|argyria|guanine|xylyl|therapeutic|tumultuous|commodore|playwright|senile|laryngitis|proximo|guerrilla|Giza|fixity|jodhpurs|hydrargyrum|carborane|denouncement|Columbia|misdemeanor";
+var THREE_CHAMPS = "imaret|cornichon|devastavit|Mediterranean|longevous|digerati|solecism|hypertrophy|ravigote|inchoate|judoka|vaccary|Adelaide|unwonted|tazza|damson|pelisse|succade|tumulus|dorsiflexor|profiterole|valetudinary|aristoi|vireo|rococo|lachsschinken|wakame|bathos|nihilism|ustion|sumpsimus|morel|abeyance|rongeur|mountebank|allelopathy|capoeira|agnolotti|ballabile|draegerman|prescient|Fribourg|proselytizer|tenon|nubilous|iatrogenic|onychitis|roux|tuatara|chicle|sulcus|thalamus|gyttja|jibboom|vestigial|Orwellian|gimbaled|cabaletta|hesped|umami|persiflage|toreador|vermicelli|frangipane|reseau|moulage|interpellate|genuflect|cinerarium|polemic|paladin|totipotency|agnomen|Bauhaus|sacerdotal|skeuomorph|binturong|mamushi|lipophilic|codicil|coulomb|violaceous|Rorschach|arthralgia|desman|jacaranda|huapango|predilection|entomophagy|paronomasia|facsimile|renminbi|interferon|sedulous|velouté|Aesopian|frigate|enoptromancy|satiety|perorate|imbroglio|ochlocracy|brioche|adumbrate|depilatory|bucolic|milieu|woad|terpsichore|strychnine|pissaladière|nilpotent|latitudinarian|voltammetry|rathskeller|asphyxiate|spondylitis|sequoia|immure|theodicy|politeia|canard|Lisztian|gerundial|ensilage|cabal|sotto voce|inesculent|cicerone|pusillanimous|quidnunc|genoise|arachnophagous|pirouetted|bestial|hallux|jabot|saponaceous|cyrillic|Adélie|manteau|framboise|littoral|jacana|sommelier|pikas|examen|plumassier|maxillae|pseudonymous|gentian|synod|pompadour|quatrefoil|pasquinade|Valkyrian|zymurgy|histolysis|penurious|Magellan|Reykjavík|moussaka|serricorn|Nereid|oyez|Huguenot|acequia|adrenergic|habitué|kalanchoe|warison|carapace|dauerlauf|emanant|carte blanche|bodhran|seiche|carmagnole|encina|encephalitis|ritenuto|effrontery|pastiche|almoner|caldera|querulous|hircine|rheumatic|risibility|Daliesque|prognosticate|gorgon|polydactyly|bireme|aposematic|bijouterie|inveighed|mostaccioli|azedarach|elision|danseur|chevalier|taurine|hierurgical|melee|emolument|ikebana|exaugural|gaillardia|caryatid|heliacal|schefflera|contrapposto|temblor|insouciance|catarrh|quattrocento|millegrain|canaille|verisimilitude|Keynesian|akaryote|azulejo|hauberk|bouillon|tarpaulin|cephalopod|pulchritude|pekoe|patois|Rubicon|bourgeois|aerophilatelic|ankh|contumelious|vicissitudes|lilliputian|Sbrinz|kathakali|cozen|oxalis|myeloma|lebensraum|mufti|dirigible|surcease|ascetic|oolite|revanche|megrims|podagra|palaver|luthier|yttriferous|vermeil|Ouagadougou|bibliopegist|plagiarism|holobenthic|boutonniere|anodyne|saccharide|boulevardier|quokka|lidocaine|contretemps|a posteriori|scaberulous|anaglyphy|reconnoiter|realpolitik|colloque|onychorrhexis|paraffin|vigneron|tannined|spiedini|anhinga|jai alai|Rastafarian|succussion|avifauna|joropo|toxicosis|colporteur|agitprop|Achernar|cassock|meringue|mackinaw|sambal|yuloh|hermeneutics|tikkun|macaque|lassitude|oeuvre|altazimuth|Castilian|trichinosis|ecclesiology|teppanyaki|cicatrize|somnolent|intonaco|realia|grison|phulkari|garrulous|paroxysm|communiqué|Chantilly|jacquard|sorghum|guilloche|appositive|dirndl|latke|martinet|asterion|hypallage|solenoid|veridical|threnody|Jacobean|ballotage|ocotillo|dubitante|disciform|mizuna|trichotillomania|huipil|mustelid|prestidigitation|soupçon|diphtheria|bdelloid|nugatory|commorients|immiscible|toroidal|bialy|appurtenances|corsair|zabaglione|velamen|sporran|clematis|kente|ranine|riparian|accoutrement|radicchio|dudgeon|nitid|Basenji|concinnate|Stradivarius|synecdoche|tulsi|sebaceous|papeterie|litigious|phytophilous|meunière|hilum|fanfaronade|malachite|urticaria|capsaicin|ptosis|pejerrey|horologist|speleothem|euripus|samarium|variscite|bolide|vervain|chanoyu|hamadryad|calumny|escabeche|ad hominem|oubliette|béchamel|repoussage|otacoustic|naranjilla|elegiac|pâtissier|Yeatsian|surfeit|limicolous|girandole|googol|étagère|anechoic|leonine|laulau|Gruyère|proprioceptive|oppugn|macropterous|euphonious|retinoscopy|sepulchral|sangfroid|pasilla|maringouin|argot|vicenary|ajimez|pompeii|oviparous|mangonel|coalescence|Plantagenet|bauxite|kakapo|pelagial|ague|largesses|fulgent|olecranon|toreutics|mascarpone|rissole|seneschal|pinniped|wahine|grissino|coterie|sylph|katsura|diastole|mediobrome|demurrage|tristeza|trigeminal|bruja|upsilon|sakura|buccal|zocalo|aficionado|piscivorous|benison|gagaku|amygdala|scurrilous|flèche|tetrachoric|sforzando|thalassic|frazil|rapprochement|glacis|ahimsa|kanji|weltschmerz|jalousie|ichthyology|pruritus|dactylic|affogato|scrivener|dysrhythmia|dragée|choucroute|hsaing-waing|stevedore|harangue|niveau|rouille|rescissible|Jungian|Groenendael|facile|chrysolite|execrable|hangul|cartouches|Nicoise|julienne|moiety|pastitsio|modiste|deuterium|Icarian|pappardelle|Sahel|bibelot|telegnosis|loupe|oleiculture|loess|ruelle|Ushuaia|redingote|adscititious|hummock|internecine|duxelles|mesial|Feldenkrais|bailiwick|bozzetto|coiffure|repartee|chimera|avgolemono|exiguous|presentient|renvoi|kichel|semaphore|gambol|angiitis|Teutonic|Conestoga|zeitgeist|heinousness|nacelle|rupicolous|Pythagorean|kepi|bulgur|ushabti|puchero|nival|ascites|Véronique|planetesimal|taoiseach|obeisant|whippoorwill|Ficus|agelicism|subrident|ethylene|flaneur|Ponzi|teneramente|styptic|sopapilla|nictitate|boutade|towhee|escritoire|affenpinscher|gudgeon|beaumontage|galoot|desiccate|aporia|moraine|hirsute|shubunkin|hepatectomy|bloviate|seine|galapago|au courant|crepuscular|theca|croustade|kipuka|noumenon|chicanery|vilipend|vitiate|spodumene|leberwurst|daguerreotype|yakitori|pejorate|Aitutakian|parterre|rondeau|atlatl|allochroous|ennui|caisson|cheongsam|graticule|gyascutus|cygnet|supercilious|dysphasia|kugel|topazolite|trompe l'oeil|ailette|fetticus|rocaille|couverture|lemniscus|ad nauseam|ganache|sauger|kanban|toccata|pertinacity|gasthaus|transmontane|laterigrade|hyssop|naumachia|focaccia|pahoehoe|Kjeldahl|rubefacient|halcyon|corrigenda|Zanni|nonage|beurre|jicama|sturnine|octonocular|parallax|antenatus|trouvaille|glazier|kinesiology|exogenous|aniseikonia|guayabera|realgar|anaphylaxis|bobolink|diluent|urushiol|andouille|otiose|megacephalic|souchong|poltroon|Freudian|floruit|Bunyanesque|exsect|champignon|bahuvrihi|panjandrum|catachresis|tiffin|colcannon|tournedos|ormolu|blottesque|consommé|ullage|zortzico|teratism|flagellum|panegyric|hoi polloi|sirenian|nescience|blatherskite|consigliere|adiabatic|camembert|ecchymosis|oppidan|decastich|Naugahyde|lefse|beccafico|amphistylar|saturnine|zaibatsu|titian|tokonoma|unguiculate|amaryllis|reveille|regnal|attaché|rafflesia|ranunculus|pistou|scintillation|Bolognese|farrago|coup de grace|tourelle|notturno|ginglymus|hemorrhage|tapetum|golem|krewe|toque|avuncular|habiliments|rubato|gentilitial|obnebulate|allonym|croquembouche|kobold|mendicity|castellated|toponymic|boudin|bucatini|reboation|haupia|Keplerian|codswallop|hauteur|camarilla|nidicolous|oxyacetylene|queue|hellebore|transhumance|phloem|lacustrine|ageusia|pillor|deleterious|ikat|pylorus|erythroblast|maillot|epenthesis|hinoki|nonpareil|nyctinasty|pointelle|vinaigrette|tinnient|aioli|pochoir|glyceraldehyde|hagiographer|syncope|icosahedron|goanna|wassail|ammonite|tanager|pneumatocyst|fortissimo|portmanteau|coaxation|ardoise|farouche|farfalle|ogival|stretto|coccygeal|Diplodocus|tachyon|piccata|isagoge|élan|breviloquence|kalimba|illative|betony|bêtise|transience|frison|flavedo|maquillage|mortadella|stanchion|spirulina|eleemosynary|force majeure|ossicle|anemone|alpargata|disembogue|luculent|expatiate|xerogel|vizierial|crescive|tryptophan|neophyte|buffa|clavichord|de rigueur|secant|comanchero|meiosis|gules|nimiety|lokelani|psoriasis|bavardage|coulibiac|xyloglyphy|Aramaic|anathema|basilica|rajpramukh|Chalcolithic|rinceau|filar|bhangra|risorgimento|agalma|analgesia|dengue|cantatrice|emollient|parquet|dhurrie|lapidary|cachexia|connoisseur|ferruginous|gendarme|demulcent|goosander|kwashiorkor|lecithin|cetology|plenipotentiary|foudroyant|sesquipedalian|expugnable|profligacy|yosenabe|funori|piloncillo|xiphias|étouffée|degauss|tussock|lanolated|linnet|embouchure|plangency|apocryphal|tamarack|puerilely|obloquy|dhole|budgerigar|outré|ululate|sororal|epideictic|embolus|caveola|farina|heuristic|nudibranch|triquetra|paramahamsa|duello|fjeld|tomography|effleurage|chastushka|bergère|Erewhonian|rhyton|orogeny|Pepysian|esplanade|gesellschaft|tamari|arenaceous|panettone|tmesis|clerihew|tsukupin|katakana|Parmentier|rugose|brume|hiortdahlite|extravasate|incunabula|cordillera|zazen|cabochon|après|zydeco|consanguine|bibimbap|aquiclude|demitasse|tomalley|bouffant|bas-relief|rhizome|Wensleydale|erubescent|estovers|rembrandt|bonspiel|hackamore|blancmange|simulacrum|cnidarian|capotasto|Panagia|nockerl|rhabdoid|apodyterium|apoplexy|verdure|fait accompli|dreikanter|penicillin|pendeloque|beelzebub|rhinorrhagia|Foley|syzygy|Beethovenian|tatterdemalion|susurrus|bienvenue|potwalloper|kaffeeklatsch|peregrination|paraquat|prana|sinciput|abattoir|glossopetrae|diktat|llanero|Machiavellian|glaucomatous|haori|rheostat|hariolation|thylacine|cenote|griffonage|fossiliferous|calefacient|obdurate|nunchaku|senryu|cormorant|gnomon|pinetum|brucellosis|wasteweir|diamanté|sphygmometer|kibitzer|auteur|labefaction|ibidem|estival|loup-garou|empennage|lysozyme|grimthorpe|thaumaturge|pinioned|fouetté|venenate|badinage|saccadic|mignonette|coadjutor|chiffonade|haricot|Luddite|wickiup|nisse|impugn|brouillon|derecho|solipsist|sinophile|harmattan|incarnadine|dulcinea|nainsook|querida|paillard|gazoz|Glaswegian|stannum|putsch|tralatitious|denouement|hortatory|maquette|obliviscence|autophagy|Airedale|potager|malleolus";
+
+
+/* ===== UTILIDADES ===== */
+var P = function(s){ return s.split("|").map(function(w){return w.trim();}).filter(Boolean); };
+var dedupe = function(a){ return Array.from(new Set(a)); };
+var LISTS = {
+  one: dedupe(P(ONE_SCHOOL).concat(P(ONE_CHAMPS))),
+  two: dedupe(P(TWO_SCHOOL).concat(P(TWO_CHAMPS))),
+  three: dedupe(P(THREE_SCHOOL).concat(P(THREE_CHAMPS)))
+};
+LISTS.all = dedupe(LISTS.one.concat(LISTS.two, LISTS.three));
+var LEVELS = [
+  { id:"one", label:"One Bee", bees:"🐝" },
+  { id:"two", label:"Two Bee", bees:"🐝🐝" },
+  { id:"three", label:"Three Bee", bees:"🐝🐝🐝" },
+  { id:"all", label:"Todas", bees:"🏆" }
+];
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function norm(s){
+  return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[\u2019\u2018`]/g,"'").replace(/\s+/g," ").trim();
+}
+function lettersOnly(s){ return norm(s).replace(/[^a-z]/g,""); }
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+var LETTER_TOK = {
+  a:"a",ay:"a",eh:"a",hey:"a", b:"b",be:"b",bee:"b", c:"c",see:"c",sea:"c",si:"c",
+  d:"d",de:"d",dee:"d", e:"e",ee:"e", f:"f",ef:"f",eff:"f", g:"g",gee:"g",ge:"g",
+  h:"h",aitch:"h",age:"h",ache:"h", i:"i",eye:"i",ai:"i", j:"j",jay:"j",jai:"j",
+  k:"k",kay:"k",okay:"k", l:"l",el:"l",ell:"l",elle:"l", m:"m",em:"m", n:"n",en:"n",
+  o:"o",oh:"o",owe:"o", p:"p",pee:"p",pea:"p", q:"q",cue:"q",queue:"q",kyu:"q",
+  r:"r",are:"r",ar:"r", s:"s",es:"s",ess:"s", t:"t",tee:"t",tea:"t",
+  u:"u",you:"u",yu:"u",ew:"u", v:"v",ve:"v",vee:"v", w:"w",doubleu:"w","double-u":"w",
+  x:"x",ex:"x",ecks:"x", y:"y",why:"y",wai:"y", z:"z",zee:"z",zed:"z"
+};
+var IGNORE_TOK = { capital:1, space:1, hyphen:1, apostrophe:1, dash:1, um:1, uh:1, the:1, word:1, is:1, please:1, repeat:1, period:1 };
+function parseLetters(t, target){
+  var tgt = lettersOnly(target);
+  var toks = norm(t).split(/[^a-z-]+/).filter(Boolean);
+  var out = "", dbl = false;
+  for (var i=0;i<toks.length;i++){
+    var tok = toks[i];
+    if (tok === "double"){ dbl = true; continue; }
+    if (IGNORE_TOK[tok]){ dbl = false; continue; }
+    if (tgt.length > 1 && lettersOnly(tok) === tgt){ dbl = false; continue; }
+    var L = LETTER_TOK[tok];
+    if (L){ out += dbl ? L+L : L; }
+    else if (tok.length > 1){ out += lettersOnly(tok); }
+    dbl = false;
+  }
+  return out;
+}
+var SRClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+function lsGet(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+
+/* ===== ESTADO ===== */
+var S = {
+  level:"one", mode:"study", deck: shuffle(LISTS.one), idx:0,
+  answerMode:"type", result:null, lastTyped:"", voiceInfo:null, voiceNote:"",
+  showHint:false, recState:"idle", transcript:"",
+  score:{ ok:0, total:0, streak:0, best: (lsGet("beeBest")||0) }
+};
+var rec = null, keepRec = false, finalT = "", liveT = "";
+function word(){ return S.deck[S.idx] || ""; }
+
+/* ===== VOZ (pronunciar) ===== */
+try { window.speechSynthesis && window.speechSynthesis.getVoices(); } catch(e){}
+function speak(text, rate){
+  try {
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = rate || 0.8;
+    var vs = window.speechSynthesis.getVoices();
+    for (var i=0;i<vs.length;i++){ if (vs[i].lang && vs[i].lang.toLowerCase().indexOf("en")===0){ u.voice = vs[i]; break; } }
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  } catch(e){}
+}
+function spellOut(){
+  speak(word().split("").map(function(c){ return c===" " ? "space" : c==="-" ? "hyphen" : c; }).join(", "), 0.9);
+}
+
+/* ===== MICRÓFONO (deletreo por voz) ===== */
+function killRec(){
+  keepRec = false;
+  try { if (rec) rec.abort(); } catch(e){}
+  rec = null; S.recState = "idle";
+}
+function startRec(){
+  if (!SRClass){ S.voiceNote = "Este navegador no permite el reconocimiento de voz. Usa el modo Escribir."; paint(); return; }
+  S.voiceNote = ""; S.transcript = ""; S.voiceInfo = null;
+  finalT = ""; liveT = ""; keepRec = true;
+  try {
+    rec = new SRClass();
+    rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.onresult = function(ev){
+      var interim = "";
+      for (var i=ev.resultIndex; i<ev.results.length; i++){
+        var tr = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) finalT += " " + tr; else interim += " " + tr;
+      }
+      liveT = (finalT + " " + interim).trim();
+      S.transcript = liveT;
+      var el = document.getElementById("vtr");
+      if (el) el.textContent = '"' + liveT + '"';
+    };
+    rec.onerror = function(ev){
+      keepRec = false; S.recState = "idle";
+      S.voiceNote = (ev.error === "not-allowed" || ev.error === "service-not-allowed")
+        ? "El micrófono está bloqueado. Permite el acceso al micrófono en Safari o usa el modo Escribir."
+        : "Hubo un problema con el micrófono. Intenta de nuevo o usa el modo Escribir.";
+      paint();
+    };
+    rec.onend = function(){ if (keepRec){ try { rec.start(); } catch(e){} } };
+    rec.start();
+    S.recState = "rec"; paint();
+  } catch(e){
+    S.voiceNote = "No pude iniciar el micrófono. Usa el modo Escribir."; paint();
+  }
+}
+function stopRec(){
+  keepRec = false;
+  try { if (rec) rec.stop(); } catch(e){}
+  S.recState = "eval"; paint();
+  setTimeout(function(){ evaluateVoice(finalT.trim() || liveT); }, 500);
+}
+var OKFB = [
+  "¡Perfecto! Cada letra en su lugar. 🏆",
+  "¡Excelente deletreo! 🎉",
+  "¡Así se hace, campeona! ⭐",
+  "¡Impecable! Sigue así. 🐝"
+];
+function evaluateVoice(raw){
+  var w = word();
+  var t = (raw||"").trim();
+  S.recState = "idle";
+  if (!t){ S.voiceNote = "No escuché nada. Acércate al micrófono e intenta otra vez."; paint(); return; }
+  var guess = parseLetters(t, w);
+  var tgt = lettersOnly(w);
+  var saidWord = norm(t).replace(/[^a-z]/g,"").indexOf(tgt) >= 0;
+  if (guess === tgt){
+    finishVoice(true, guess, OKFB[Math.floor(Math.random()*OKFB.length)]);
+  } else if (!guess && saidWord){
+    S.voiceNote = "Escuché la palabra completa pero no las letras. Deletréala despacio, letra por letra, con una pausita entre cada una.";
+    paint();
+  } else if (!guess){
+    S.voiceNote = "No logré entender el deletreo. Intenta otra vez, letra por letra y despacio.";
+    paint();
+  } else {
+    var k = 0;
+    while (k < tgt.length && k < guess.length && tgt[k] === guess[k]) k++;
+    var fb;
+    if (k < tgt.length && k < guess.length){
+      fb = "Revisa la letra " + (k+1) + ": dijiste \"" + guess[k].toUpperCase() + "\" y va \"" + tgt[k].toUpperCase() + "\". ¡Tú puedes!";
+    } else if (guess.length < tgt.length){
+      fb = "Te faltaron letras al final. ¡Casi la tienes!";
+    } else {
+      fb = "Dijiste letras de más al final. ¡Casi la tienes!";
+    }
+    finishVoice(false, guess, fb);
+  }
+}
+function finishVoice(ok, guess, fb){
+  S.voiceInfo = { letras: guess, feedback: fb };
+  S.result = ok ? "right" : "wrong";
+  bumpScore(ok);
+  paint();
+}
+function bumpScore(ok){
+  var s = S.score;
+  s.total += 1;
+  if (ok){ s.ok += 1; s.streak += 1; if (s.streak > s.best){ s.best = s.streak; lsSet("beeBest", s.best); } }
+  else s.streak = 0;
+}
+
+/* ===== FLUJO ===== */
+function resetRound(){
+  killRec();
+  S.result = null; S.lastTyped = ""; S.voiceInfo = null; S.voiceNote = "";
+  S.showHint = false; S.transcript = "";
+}
+function pickLevel(id){
+  S.level = id; S.deck = shuffle(LISTS[id]); S.idx = 0;
+  resetRound(); paint();
+  if (S.mode === "quiz") setTimeout(function(){ speak(word()); }, 300);
+}
+function nextWord(){
+  resetRound();
+  var nIdx = S.idx + 1;
+  if (nIdx >= S.deck.length){ S.deck = shuffle(LISTS[S.level]); nIdx = 0; }
+  S.idx = nIdx; paint();
+  if (S.mode === "quiz") setTimeout(function(){ speak(word()); }, 300);
+}
+function checkTyped(){
+  if (S.result) return;
+  var el = document.getElementById("ans");
+  var v = el ? el.value : "";
+  if (!v.trim()) return;
+  S.lastTyped = v;
+  var ok = norm(v) === norm(word());
+  S.result = ok ? "right" : "wrong";
+  bumpScore(ok);
+  paint();
+}
+
+/* ===== PISTA ===== */
+function hintText(){
+  var w = word();
+  var t = lettersOnly(w);
+  var extra = "";
+  if (w.indexOf(" ") >= 0) extra = " · son varias palabras";
+  else if (w.indexOf("-") >= 0) extra = " · lleva guion";
+  if (w.indexOf("'") >= 0 || w.indexOf("\u2019") >= 0) extra += " · lleva apóstrofe";
+  return "Empieza con \"" + (w[0]||"").toUpperCase() + "\" y tiene " + t.length + " letras" + extra + ".";
+}
+
+/* ===== RENDER ===== */
+function paint(){
+  document.getElementById("count").textContent = LISTS[S.level].length.toLocaleString("es-CR");
+  document.getElementById("best").textContent = S.score.best;
+
+  var lv = "";
+  for (var i=0;i<LEVELS.length;i++){
+    var l = LEVELS[i];
+    lv += '<button class="chip tap' + (S.level===l.id?" on":"") + '" data-act="level" data-id="' + l.id + '">' + l.bees + " " + l.label + '</button>';
+  }
+  document.getElementById("levels").innerHTML = lv;
+
+  document.getElementById("modes").innerHTML =
+    '<button class="chip grow tap' + (S.mode==="study"?" on":"") + '" data-act="mstudy">📖 Estudiar</button>' +
+    '<button class="chip grow tap' + (S.mode==="quiz"?" on":"") + '" data-act="mquiz">✏️ Deletrear</button>';
+
+  var w = word();
+  var h = '<div class="meta"><b>PALABRA ' + (S.idx+1) + ' / ' + S.deck.length.toLocaleString("es-CR") + '</b>';
+  if (S.mode === "quiz") h += '<i>✅ ' + S.score.ok + '/' + S.score.total + ' · 🔥 ' + S.score.streak + '</i>';
+  h += '</div>';
+
+  if (S.mode === "study"){
+    var fs = w.length > 14 ? 30 : w.length > 9 ? 37 : 44;
+    h += '<div class="fr bigword" style="font-size:' + fs + 'px">' + esc(w) + '</div>';
+    h += '<div class="row" style="margin-top:14px">' +
+      '<button class="btn ghost sm tap" data-act="speak">🔊 Escuchar</button>' +
+      '<button class="btn ghost sm tap" data-act="slow">🐢 Lenta</button>' +
+      '<button class="btn ghost sm tap" data-act="letters">🔤 Letras</button></div>';
+    h += '<div class="dash">' +
+      '<p style="font-size:14px;font-weight:800;margin:0">Significado (se abre el diccionario):</p>' +
+      '<a class="linkbtn tap" target="_blank" rel="noopener" href="https://www.merriam-webster.com/dictionary/' + encodeURIComponent(w) + '">📖 Definición en inglés · Merriam-Webster</a>' +
+      '<a class="linkbtn tap" target="_blank" rel="noopener" href="https://www.wordreference.com/es/translation.asp?tranword=' + encodeURIComponent(w) + '">🌎 Significado en español · WordReference</a>' +
+      '<p class="note">Merriam-Webster es el diccionario oficial del Scripps Spelling Bee.</p>' +
+      '</div>';
+  } else {
+    h += '<p style="font-size:15px;font-weight:800;margin:0 0 12px">Escucha la palabra y escríbela o deletréala 👇</p>';
+    h += '<div class="row" style="margin-bottom:12px">' +
+      '<button class="btn honey sm tap" style="font-size:15px" data-act="speak">🔊 Escuchar</button>' +
+      '<button class="btn ghost sm tap" style="font-size:15px" data-act="slow">🐢 Lenta</button></div>';
+
+    if (!S.result){
+      h += '<button class="hintlink" data-act="hint">💡 ' + (S.showHint ? "Ocultar pista" : "Ver pista") + '</button>';
+      if (S.showHint) h += '<div class="amber" style="margin:0 0 12px">' + esc(hintText()) + '</div>';
+      h += '<div class="row" style="margin-bottom:12px">' +
+        '<button class="chip grow tap' + (S.answerMode==="type"?" on":"") + '" data-act="atype">⌨️ Escribir</button>' +
+        '<button class="chip grow tap' + (S.answerMode==="voice"?" on":"") + '" data-act="avoice">🎤 Con mi voz</button></div>';
+
+      if (S.answerMode === "type"){
+        h += '<input id="ans" placeholder="escribe la palabra aquí..." autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">' +
+          '<button class="btn navy tap" style="width:100%;margin-top:12px" data-act="check">Comprobar ✔</button>';
+      } else {
+        h += '<div class="vwrap">';
+        if (S.recState !== "eval"){
+          h += '<button class="mic tap' + (S.recState==="rec"?" rec":"") + '" data-act="mic">' + (S.recState==="rec" ? "⏹" : "🎤") + '</button>';
+        }
+        h += '<p class="vcap">' + (S.recState==="rec"
+            ? "Escuchando... di la palabra, deletréala en inglés y toca ⏹"
+            : S.recState==="eval" ? "" : "Toca el micrófono, di la palabra y deletréala letra por letra") + '</p>';
+        if (S.transcript && S.recState !== "idle") h += '<p class="vtr" id="vtr">"' + esc(S.transcript) + '"</p>';
+        if (S.recState === "eval"){
+          h += '<div style="text-align:left;margin-top:8px"><div class="shim" style="width:82%"></div>' +
+            '<div class="shim mt8" style="width:58%"></div>' +
+            '<p style="font-size:12px;opacity:.6;margin:8px 0 0;font-weight:700">🐝 Revisando tu deletreo...</p></div>';
+        }
+        h += '</div>';
+      }
+    }
+
+    if (S.voiceNote && !S.result) h += '<div class="warn">⚠️ ' + esc(S.voiceNote) + '</div>';
+
+    if (S.result === "right"){
+      h += '<div class="res g"><p class="h">🎉 ¡Correcto!</p><p class="fr w">' + esc(w) + '</p>' +
+        (S.voiceInfo && S.voiceInfo.feedback ? '<p class="fb">🐝 ' + esc(S.voiceInfo.feedback) + '</p>' : '') + '</div>';
+    } else if (S.result === "wrong"){
+      h += '<div class="res r"><p class="h">Casi... se escribe así:</p><p class="fr w">' + esc(w) + '</p>' +
+        '<p class="bad">' + esc(S.voiceInfo ? "deletreaste: " + S.voiceInfo.letras : S.lastTyped) + '</p>' +
+        (S.voiceInfo && S.voiceInfo.feedback ? '<p class="fb">🐝 ' + esc(S.voiceInfo.feedback) + '</p>' : '') + '</div>';
+    }
+
+    if (S.result){
+      h += '<div class="row mt12">' +
+        '<button class="btn ghost sm tap" data-act="letters">🔤 Escuchar las letras</button>' +
+        '<button class="btn ghost sm tap" data-act="speak">🔊 Oír de nuevo</button></div>';
+    }
+  }
+
+  document.getElementById("card").innerHTML = h;
+  document.getElementById("nextbtn").textContent =
+    S.mode === "study" ? "Otra palabra al azar →" : (S.result ? "Siguiente palabra →" : "Saltar esta palabra →");
+
+  var ans = document.getElementById("ans");
+  if (ans && !S.result){
+    ans.value = S.lastTyped || "";
+    ans.addEventListener("keydown", function(e){ if (e.key === "Enter") checkTyped(); });
+  }
+}
+
+document.getElementById("card").addEventListener("click", function(e){
+  var b = e.target.closest("[data-act]");
+  if (!b) return;
+  var act = b.getAttribute("data-act");
+  if (act === "speak") speak(word());
+  else if (act === "slow") speak(word(), 0.55);
+  else if (act === "letters") spellOut();
+  else if (act === "hint"){ S.showHint = !S.showHint; paint(); }
+  else if (act === "atype"){ killRec(); S.voiceNote = ""; S.answerMode = "type"; paint(); }
+  else if (act === "avoice"){ S.answerMode = "voice"; paint(); }
+  else if (act === "check") checkTyped();
+  else if (act === "mic"){ if (S.recState === "rec") stopRec(); else startRec(); }
+});
+document.getElementById("levels").addEventListener("click", function(e){
+  var b = e.target.closest("[data-act='level']");
+  if (b) pickLevel(b.getAttribute("data-id"));
+});
+document.getElementById("modes").addEventListener("click", function(e){
+  var b = e.target.closest("[data-act]");
+  if (!b) return;
+  var act = b.getAttribute("data-act");
+  if (act === "mstudy"){ S.mode = "study"; resetRound(); paint(); }
+  else if (act === "mquiz"){ S.mode = "quiz"; resetRound(); paint(); speak(word()); }
+});
+document.getElementById("nextbtn").addEventListener("click", nextWord);
+
+paint();
+</script>
+</body>
+</html>
