@@ -85,6 +85,25 @@ h1{ font-size:24px; font-weight:900; line-height:1.05; margin:0; }
 .foot{ text-align:center; font-size:11px; opacity:.5; margin-top:14px; font-weight:800; }
 .bigword{ font-weight:900; line-height:1.05; overflow-wrap:anywhere; }
 .mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}.mt14{margin-top:14px}
+@keyframes shakeK{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.shake{animation:shakeK .45s}
+@keyframes popK{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.pop{animation:popK .35s ease-out}
+@keyframes floatUp{0%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-52px);opacity:0}}
+.ptsfloat{position:absolute;left:50%;top:-10px;font-weight:900;color:#1e6b41;font-size:20px;animation:floatUp 1.1s forwards;pointer-events:none}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:14px;margin-bottom:8px}
+.combo{background:var(--navy);color:#ffe9a8;border-radius:999px;padding:2px 10px;font-size:12px}
+.cells{display:flex;gap:5px;justify-content:center;margin:4px 0 14px}
+.cell{position:relative;width:30px;height:34px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--navy)}
+.cell::after{content:"";position:absolute;inset:3px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#f3e9cd}
+.cell.full::after{background:var(--honey)}
+.cell.cur::after{background:#fff}
+.cell.bad::after{background:#e9b3b1}
+.bigbtn{width:100%;margin-top:12px}
+.starrow{font-size:46px;letter-spacing:8px;text-align:center;margin:6px 0}
+.endscore{font-size:42px;font-weight:900;text-align:center;margin:2px 0}
+@keyframes confK{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+.confp{position:fixed;width:10px;height:10px;border-radius:2px;pointer-events:none;z-index:99;animation:confK .95s ease-out forwards}
 </style>
 </head>
 <body>
@@ -316,7 +335,9 @@ function resetRound(){
 }
 function pickLevel(id){
   S.level = id; S.deck = shuffle(LISTS[id]); S.idx = 0;
-  resetRound(); paint();
+  resetRound();
+  if (S.mode === "game"){ startGame(); return; }
+  paint();
   if (S.mode === "quiz") setTimeout(function(){ speak(word()); }, 300);
 }
 function nextWord(){
@@ -339,14 +360,114 @@ function checkTyped(){
 }
 
 /* ===== PISTA ===== */
-function hintText(){
-  var w = word();
+function hintText(hw){
+  var w = hw || word();
   var t = lettersOnly(w);
   var extra = "";
   if (w.indexOf(" ") >= 0) extra = " · son varias palabras";
   else if (w.indexOf("-") >= 0) extra = " · lleva guion";
   if (w.indexOf("'") >= 0 || w.indexOf("\u2019") >= 0) extra += " · lleva apóstrofe";
   return "Empieza con \"" + (w[0]||"").toUpperCase() + "\" y tiene " + t.length + " letras" + extra + ".";
+}
+
+/* ===== SONIDOS ===== */
+var AC = null;
+function ac(){
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+  } catch(e){}
+  return AC;
+}
+function tone(f, t0, dur, type, vol){
+  var c = ac(); if (!c) return;
+  try {
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, c.currentTime + t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.16, c.currentTime + t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + dur + 0.05);
+  } catch(e){}
+}
+function sndOk(){ tone(523,0,.12); tone(659,.09,.12); tone(784,.18,.22); }
+function sndBad(){ tone(140,0,.22,"sawtooth",.11); tone(110,.1,.28,"sawtooth",.11); }
+function sndWin(){ var ff=[523,659,784,1047]; for (var i=0;i<ff.length;i++) tone(ff[i], i*.12, .18); tone(1319,.5,.42); }
+function sndLose(){ tone(220,0,.2,"triangle"); tone(185,.18,.2,"triangle"); tone(147,.36,.42,"triangle"); }
+function confetti(n){
+  var colors = ["#f6b40e","#22304a","#2e8b57","#c0504d","#e07b39","#7aa6c2"];
+  for (var i=0;i<(n||24);i++){
+    var s = document.createElement("div");
+    s.className = "confp";
+    s.style.left = (44 + Math.random()*12) + "%";
+    s.style.top = "36%";
+    s.style.background = colors[i % colors.length];
+    s.style.setProperty("--dx", (Math.random()*280-140) + "px");
+    s.style.setProperty("--dy", (Math.random()*-230-40) + "px");
+    s.style.setProperty("--rot", (Math.random()*720-360) + "deg");
+    document.body.appendChild(s);
+    (function(el){ setTimeout(function(){ try{ el.remove(); }catch(e){} }, 1050); })(s);
+  }
+}
+
+/* ===== JUEGO ===== */
+var G = null;
+function gBestKey(){ return "beeGameBest_" + S.level; }
+function startGame(){
+  killRec();
+  G = { words: shuffle(LISTS[S.level]).slice(0, 10), i: 0, lives: 3, pts: 0, combo: 0,
+        hints: 3, marks: [], fb: null, showHint: false, phase: "play", stars: 0, best: lsGet(gBestKey()) || 0, newBest: false };
+  S.mode = "game";
+  ac();
+  paint();
+  setTimeout(function(){ if (G) speak(G.words[0]); }, 350);
+}
+function gAnswer(){
+  if (!G || G.phase !== "play" || G.fb) return;
+  var el = document.getElementById("gans");
+  var v = el ? el.value : "";
+  if (!v.trim()) return;
+  var w = G.words[G.i];
+  var ok = norm(v) === norm(w);
+  if (ok){
+    G.combo += 1;
+    var mult = Math.min(G.combo, 5);
+    var gain = 100 * mult;
+    G.pts += gain;
+    G.marks.push(1);
+    G.fb = { ok: true, w: w, typed: v, gain: gain, mult: mult };
+    sndOk(); confetti(22);
+    paint();
+    setTimeout(gNext, 1500);
+  } else {
+    G.lives -= 1;
+    G.combo = 0;
+    G.marks.push(0);
+    G.fb = { ok: false, w: w, typed: v };
+    sndBad();
+    paint();
+    if (G.lives <= 0) setTimeout(function(){ endGame(false); }, 2100);
+  }
+}
+function gNext(){
+  if (!G || !G.fb || G.phase !== "play") return;
+  G.fb = null; G.showHint = false;
+  G.i += 1;
+  if (G.i >= G.words.length){ endGame(true); return; }
+  paint();
+  setTimeout(function(){ if (G) speak(G.words[G.i]); }, 300);
+}
+function endGame(done){
+  if (!G) return;
+  var okc = 0;
+  for (var i=0;i<G.marks.length;i++) okc += G.marks[i];
+  G.okc = okc;
+  G.stars = done ? (okc >= 10 ? 3 : okc >= 8 ? 2 : okc >= 6 ? 1 : 0) : 0;
+  G.phase = done ? "won" : "lost";
+  if (G.pts > G.best){ G.best = G.pts; G.newBest = true; lsSet(gBestKey(), G.pts); }
+  if (done){ sndWin(); if (G.stars >= 2) confetti(44); } else sndLose();
+  paint();
 }
 
 /* ===== RENDER ===== */
@@ -363,14 +484,63 @@ function paint(){
 
   document.getElementById("modes").innerHTML =
     '<button class="chip grow tap' + (S.mode==="study"?" on":"") + '" data-act="mstudy">📖 Estudiar</button>' +
-    '<button class="chip grow tap' + (S.mode==="quiz"?" on":"") + '" data-act="mquiz">✏️ Deletrear</button>';
+    '<button class="chip grow tap' + (S.mode==="quiz"?" on":"") + '" data-act="mquiz">✏️ Deletrear</button>' +
+    '<button class="chip grow tap' + (S.mode==="game"?" on":"") + '" data-act="mgame">🎮 Jugar</button>';
 
   var w = word();
-  var h = '<div class="meta"><b>PALABRA ' + (S.idx+1) + ' / ' + S.deck.length.toLocaleString("es-CR") + '</b>';
-  if (S.mode === "quiz") h += '<i>✅ ' + S.score.ok + '/' + S.score.total + ' · 🔥 ' + S.score.streak + '</i>';
-  h += '</div>';
+  var h = "";
+  if (S.mode !== "game"){
+    h = '<div class="meta"><b>PALABRA ' + (S.idx+1) + ' / ' + S.deck.length.toLocaleString("es-CR") + '</b>';
+    if (S.mode === "quiz") h += '<i>✅ ' + S.score.ok + '/' + S.score.total + ' · 🔥 ' + S.score.streak + '</i>';
+    h += '</div>';
+  }
 
-  if (S.mode === "study"){
+  if (S.mode === "game" && G){
+    if (G.phase === "play"){
+      var hearts = "";
+      for (var hi=0; hi<3; hi++) hearts += hi < G.lives ? "❤️" : "🖤";
+      h += '<div class="hud"><span>' + hearts + '</span><span>' + G.pts + ' pts</span>' +
+        (G.combo >= 2 ? '<span class="combo">🔥 x' + Math.min(G.combo,5) + '</span>' : '<span class="combo" style="opacity:.35">x1</span>') + '</div>';
+      h += '<div class="cells">';
+      for (var ci=0; ci<10; ci++){
+        var cls = "cell";
+        if (ci < G.marks.length) cls += G.marks[ci] ? " full" : " bad";
+        else if (ci === G.i) cls += " cur";
+        h += '<div class="' + cls + '"></div>';
+      }
+      h += '</div>';
+      if (!G.fb){
+        h += '<p style="font-size:15px;font-weight:800;margin:0 0 10px;text-align:center">Palabra ' + (G.i+1) + ' de 10. ¡Escúchala y escríbela!</p>';
+        h += '<div class="row" style="margin-bottom:10px"><button class="btn honey sm tap" data-act="gspeak">🔊 Escuchar</button><button class="btn ghost sm tap" data-act="gslow">🐢 Lenta</button></div>';
+        h += '<button class="hintlink" data-act="ghint">💡 Pista (quedan ' + G.hints + ')</button>';
+        if (G.showHint) h += '<div class="amber" style="margin:0 0 10px">' + esc(hintText(G.words[G.i])) + '</div>';
+        h += '<input id="gans" placeholder="escribe aquí..." autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">';
+        h += '<button class="btn navy tap bigbtn" data-act="ganswer">¡Responder! 🐝</button>';
+      } else if (G.fb.ok){
+        h += '<div class="res g pop" style="position:relative"><span class="ptsfloat">+' + G.fb.gain + '</span>' +
+          '<p class="h">🎉 ¡Correcto!' + (G.fb.mult > 1 ? ' Combo x' + G.fb.mult : '') + '</p>' +
+          '<p class="fr w">' + esc(G.fb.w) + '</p></div>';
+      } else {
+        h += '<div class="res r shake"><p class="h">💔 ¡Ay! Se escribe así:</p><p class="fr w">' + esc(G.fb.w) + '</p>' +
+          '<p class="bad">' + esc(G.fb.typed) + '</p>' +
+          (G.lives > 0 ? '<button class="btn ghost tap bigbtn" data-act="gnext">Siguiente →</button>' : '') + '</div>';
+      }
+    } else {
+      if (G.phase === "won"){
+        h += '<p class="fr" style="font-size:30px;font-weight:900;text-align:center;margin:6px 0">¡Panal completo!</p>';
+        var st = "";
+        for (var si=0; si<3; si++) st += si < G.stars ? "⭐" : "☆";
+        h += '<div class="starrow">' + st + '</div>';
+      } else {
+        h += '<p class="fr" style="font-size:30px;font-weight:900;text-align:center;margin:6px 0">¡Buen intento!</p>';
+        h += '<p style="text-align:center;font-weight:800;margin:0">Se acabaron los corazones 💔</p>';
+      }
+      h += '<p class="endscore">' + G.pts + ' pts</p>';
+      h += '<p style="text-align:center;font-weight:800;margin:4px 0">' + G.okc + ' de 10 palabras' + (G.newBest ? ' · 🏆 ¡Nuevo récord!' : ' · Récord: ' + G.best + ' pts') + '</p>';
+      h += '<button class="btn honey tap bigbtn" data-act="gplay">Jugar otra vez 🐝</button>';
+      h += '<button class="btn ghost tap bigbtn" data-act="gstudy">Repasar palabras 📖</button>';
+    }
+  } else if (S.mode === "study"){
     var fs = w.length > 14 ? 30 : w.length > 9 ? 37 : 44;
     h += '<div class="fr bigword" style="font-size:' + fs + 'px">' + esc(w) + '</div>';
     h += '<div class="row" style="margin-top:14px">' +
@@ -436,7 +606,9 @@ function paint(){
   }
 
   document.getElementById("card").innerHTML = h;
-  document.getElementById("nextbtn").textContent =
+  var nb = document.getElementById("nextbtn");
+  nb.style.display = S.mode === "game" ? "none" : "";
+  nb.textContent =
     S.mode === "study" ? "Otra palabra al azar →" : (S.result ? "Siguiente palabra →" : "Saltar esta palabra →");
 
   var ans = document.getElementById("ans");
@@ -444,6 +616,8 @@ function paint(){
     ans.value = S.lastTyped || "";
     ans.addEventListener("keydown", function(e){ if (e.key === "Enter") checkTyped(); });
   }
+  var gans = document.getElementById("gans");
+  if (gans) gans.addEventListener("keydown", function(e){ if (e.key === "Enter") gAnswer(); });
 }
 
 document.getElementById("card").addEventListener("click", function(e){
@@ -458,6 +632,13 @@ document.getElementById("card").addEventListener("click", function(e){
   else if (act === "avoice"){ S.answerMode = "voice"; paint(); }
   else if (act === "check") checkTyped();
   else if (act === "mic"){ if (S.recState === "rec") stopRec(); else startRec(); }
+  else if (act === "gspeak"){ if (G) speak(G.words[G.i]); }
+  else if (act === "gslow"){ if (G) speak(G.words[G.i], 0.55); }
+  else if (act === "ghint"){ if (G && !G.showHint && G.hints > 0){ G.hints -= 1; G.showHint = true; paint(); } }
+  else if (act === "ganswer") gAnswer();
+  else if (act === "gnext") gNext();
+  else if (act === "gplay") startGame();
+  else if (act === "gstudy"){ G = null; S.mode = "study"; paint(); }
 });
 document.getElementById("levels").addEventListener("click", function(e){
   var b = e.target.closest("[data-act='level']");
@@ -467,8 +648,9 @@ document.getElementById("modes").addEventListener("click", function(e){
   var b = e.target.closest("[data-act]");
   if (!b) return;
   var act = b.getAttribute("data-act");
-  if (act === "mstudy"){ S.mode = "study"; resetRound(); paint(); }
-  else if (act === "mquiz"){ S.mode = "quiz"; resetRound(); paint(); speak(word()); }
+  if (act === "mstudy"){ G = null; S.mode = "study"; resetRound(); paint(); }
+  else if (act === "mquiz"){ G = null; S.mode = "quiz"; resetRound(); paint(); speak(word()); }
+  else if (act === "mgame"){ if (S.mode !== "game" || !G || G.phase !== "play") startGame(); }
 });
 document.getElementById("nextbtn").addEventListener("click", nextWord);
 
